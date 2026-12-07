@@ -441,6 +441,13 @@ exports.getOrderById = async (req, res) => {
       });
     }
 
+    // NEW: active vs history permission check
+    const key = ["pending", "preparing", "ready"].includes(order.status)
+      ? "order.view.active"
+      : "order.view.history";
+    const denial = await requireOne(req.user, key);
+    if (denial) return res.status(403).json(denial);
+
     return res.status(200).json({
       message: "Order fetched successfully",
       order,
@@ -793,6 +800,11 @@ exports.getAllOrders = async (req, res) => {
         message: "Status must be pending, preparing, ready, completed, or cancelled",
       });
     }
+
+    const activeStatuses = ["pending", "preparing", "ready"];
+    const key = activeStatuses.includes(status.toLowerCase()) ? "order.view.active" : "order.view.history";
+    const denial = await requireOne(req.user, key);
+    if (denial) return res.status(403).json(denial);
 
     // Date range
     const now = new Date();

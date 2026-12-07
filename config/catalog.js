@@ -56,7 +56,8 @@ const catalog = {
   order: {
     label: "Orders",
     features: {
-      "order.view": { label: "View orders", staffToday: true },
+      "order.view.active": { label: "View pending/preparing/ready orders", staffToday: true },
+      "order.view.history": { label: "View completed/cancelled orders", staffToday: true },
       "order.create": { label: "Create order (staff)", staffToday: true },
       "order.self_order": { label: "Customer self-order via QR" },
       "order.edit": { label: "Edit order", staffToday: true },

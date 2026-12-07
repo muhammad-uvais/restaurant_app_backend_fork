@@ -9,6 +9,7 @@ const Role = require("../models/Role");
 const { legacyStaffKeys } = require("../config/catalog");
 const mongoose = require("mongoose")
 const { getAccess } = require("../services/ability.service");
+const { getTenantAdminId } = require("../services/entitlement.service");
 
 const EDITABLE_FIELDS = {
   staff: ["name", "email", "password", "roleId"],
@@ -252,7 +253,7 @@ exports.updateUser = async (req, res) => {
       });
     }
 
-    if (userToUpdate.role === "staff" && currentUser.role === "admin") {
+    if (userToUpdate.role === "staff" && ["admin", "staff"].includes(currentUser.role)) {
       const { entitled, allowed } = await getAccess(currentUser);
       if (!entitled.has("staff.edit")) {
         return res.status(403).json({ code: "FEATURE_NOT_IN_PLAN", message: "This feature is not part of your plan." });
@@ -289,8 +290,8 @@ exports.updateUser = async (req, res) => {
 
     // NEW: an admin may only edit staff that they created
     if (
-      currentUser.role === "admin" &&
-      String(userToUpdate.createdBy) !== String(currentUser._id)
+      ["admin", "staff"].includes(currentUser.role) &&
+      String(userToUpdate.createdBy) !== String(getTenantAdminId(currentUser))
     ) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -554,7 +555,7 @@ exports.getAllStaffByAdmin = async (req, res) => {
     const staff = await User.find({
       role: "staff",
       isDeleted: { $ne: true },
-      createdBy: creator._id,
+      createdBy: getTenantAdminId(creator),
     }).lean();
 
     res.status(200).json({
@@ -585,7 +586,7 @@ exports.deleteUser = async (req, res) => {
       return res.status(400).json({ message: "User is already deleted" });
     }
 
-    if (userToDelete.role === "staff" && currentUser.role === "admin") {
+    if (userToDelete.role === "staff" && ["admin", "staff"].includes(currentUser.role)) {
       const { entitled, allowed } = await getAccess(currentUser);
       if (!entitled.has("staff.delete")) {
         return res.status(403).json({ code: "FEATURE_NOT_IN_PLAN", message: "This feature is not part of your plan." });
@@ -620,8 +621,8 @@ exports.deleteUser = async (req, res) => {
     }
 
     if (
-      currentUser.role === "admin" &&
-      String(userToDelete.createdBy) !== String(currentUser._id)
+      ["admin", "staff"].includes(currentUser.role) &&
+      String(userToDelete.createdBy) !== String(getTenantAdminId(currentUser))
     ) {
       return res.status(404).json({ message: "User not found" });
     }

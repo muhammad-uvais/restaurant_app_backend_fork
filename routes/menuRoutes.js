@@ -31,7 +31,7 @@ router.get(
 router.get(
   "/",
   authenticate,
-  authorizeRoles("admin", "staff"),
+  // authorizeRoles("admin", "staff"),
   requirePermission("menu.view"),
   menuController.getMenuItems
 );
@@ -41,7 +41,7 @@ router.post(
   "/",
   authenticate,
   upload.single("file"),
-  authorizeRoles("admin"),
+  // authorizeRoles("admin"),
   requirePermission("menu.create"),
   menuController.addMenuItems
 );
@@ -50,7 +50,7 @@ router.post(
 router.post(
   "/reorder-menuitems",
   authenticate,
-  authorizeRoles("admin"),
+  // authorizeRoles("admin"),
   requirePermission("menu.reorder"),
   menuController.reorderMenuItems
 );
@@ -60,7 +60,7 @@ router.put(
   "/:id",
   authenticate,
   upload.single("file"),
-  authorizeRoles("admin"),
+  // authorizeRoles("admin"),
   requirePermission("menu.edit"),
   menuController.updateMenuItem
 );
@@ -69,7 +69,7 @@ router.put(
 router.delete(
   "/:id",
   authenticate,
-  authorizeRoles("admin"),
+  // authorizeRoles("admin"),
   requirePermission("menu.delete"),
   menuController.deleteMenuItem
 );

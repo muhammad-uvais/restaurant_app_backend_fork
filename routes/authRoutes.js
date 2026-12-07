@@ -13,19 +13,29 @@ const { requirePermission } = require("../middleware/requirePermission")
 router.post("/register/admin", authenticate, authorizeRoles("superadmin"), authController.registerUser);
 
 // Only admin can create staff
-router.post("/register/staff", authenticate, authorizeRoles("admin"), requirePermission("staff.create"), authController.registerUser);
+router.post("/register/staff", 
+    authenticate, 
+    // authorizeRoles("admin"), 
+    requirePermission("staff.create"), 
+    authController.registerUser
+);
 
 // Global login route (anyone)
 router.post("/login", authController.loginUser);
 
 // Only superadmin/admin can update users
-router.put("/:id", authenticate, authorizeRoles("superadmin","admin"), authController.updateUser);
+router.put("/:id", authenticate, authorizeRoles("superadmin","admin", "staff"), authController.updateUser);
 
 router.get("/admins", authenticate, authorizeRoles("superadmin"), authController.getAllAdmins);
 router.get("/staff", authenticate, authorizeRoles("superadmin"), authController.getAllStaff);
-router.get("/staff/mine", authenticate, authorizeRoles("admin"), requirePermission("staff.view"), authController.getAllStaffByAdmin);
+router.get("/staff/mine", 
+    authenticate, 
+    // authorizeRoles("admin"), 
+    requirePermission("staff.view"), 
+    authController.getAllStaffByAdmin
+);
 
-router.delete("/:id", authenticate, authorizeRoles('superadmin', 'admin'), authController.deleteUser);
+router.delete("/:id", authenticate, authorizeRoles('superadmin', 'admin', 'staff'), authController.deleteUser);
 
 
 

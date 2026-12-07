@@ -22,13 +22,13 @@ router.get("/fingerprint", getTenant, orderController.getLatestOrdersByFingerPri
 router.post("/protected", authenticate, adminOrStaff, requirePermission("order.create"), orderController.createOrderByAdminOrStaff);
 
 // Retrieve all orders across the system
-router.get("/", authenticate, adminOrStaff, requirePermission("order.view"), orderController.getAllOrders);
+router.get("/", authenticate, adminOrStaff, orderController.getAllOrders);
 
 //kitchen queue
 router.get("/kitchen/queue", authenticate, adminOrStaff, requirePermission("kds.view"), orderController.getKitchenQueue);
 
 // Get single order by ID (admin/staff)
-router.get("/:orderId", authenticate, adminOrStaff, requirePermission("order.view"), orderController.getOrderById);
+router.get("/:orderId", authenticate, adminOrStaff, orderController.getOrderById);
 
 // Bill a specific order (table or room)
 router.post("/:orderId/bill", authenticate, adminOrStaff, requirePermission("order.bill"), orderController.billOrder);
