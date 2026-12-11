@@ -98,11 +98,10 @@ exports.registerUser = async (req, res) => {
       }
 
       case "staff": {
-        const admin = await User.findById(creator._id).populate("restaurantId");
+        const tenantAdminId = getTenantAdminId(creator);
+        const admin = await User.findById(tenantAdminId).populate("restaurantId");
         if (!admin || !admin.restaurantId) {
-          return res
-            .status(400)
-            .json({ message: "Admin does not have a restaurant assigned." });
+          return res.status(400).json({ message: "Admin does not have a restaurant assigned." });
         }
 
         let staffRole;
@@ -110,11 +109,11 @@ exports.registerUser = async (req, res) => {
           if (!mongoose.isValidObjectId(req.body.roleId)) {
             return res.status(400).json({ message: "Invalid roleId" });
           }
-          staffRole = await Role.findOne({ _id: req.body.roleId, admin: creator._id });
+          staffRole = await Role.findOne({ _id: req.body.roleId, admin: tenantAdminId });
           if (!staffRole) return res.status(400).json({ message: "Role not found for this restaurant" });
         } else {
           staffRole = await Role.findOneAndUpdate(
-            { admin: creator._id, name: "Staff (legacy)" },
+            { admin: tenantAdminId, name: "Staff (legacy)" },
             { $setOnInsert: { permissions: legacyStaffKeys() } },
             { upsert: true, new: true }
           );
@@ -123,7 +122,7 @@ exports.registerUser = async (req, res) => {
         const staff = await User.create({
           ...baseData,
           restaurantId: admin.restaurantId._id,
-          createdBy: creator._id,
+          createdBy: tenantAdminId,
           roleId: staffRole._id,
         });
 
@@ -136,7 +135,7 @@ exports.registerUser = async (req, res) => {
             email: staff.email,
             role: staff.role,
             restaurantId: staff.restaurantId,
-            createdBy: creator._id,
+            createdBy: tenantAdminId,
           },
           restaurant: {
             _id: admin.restaurantId._id,
@@ -613,7 +612,7 @@ exports.deleteUser = async (req, res) => {
 
     // Staff can be deleted by superadmin or admin
     if (userToDelete.role === 'staff') {
-      if (currentUser.role !== 'superadmin' && currentUser.role !== 'admin') {
+      if (!['superadmin', 'admin', 'staff'].includes(currentUser.role)) {
         return res.status(403).json({
           message: "Only superadmin or admin can delete staff users"
         });

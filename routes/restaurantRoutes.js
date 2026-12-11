@@ -28,7 +28,8 @@ router.get("/private",
 );
 
 // Admin: Update restaurant details (supports file upload)
-router.put("/", authenticate, 
+router.put("/", 
+    authenticate, 
     upload.single("file"), 
     // authorizeRoles("admin"), 
     requirePermission("restaurant.edit"), 
@@ -68,21 +69,24 @@ router.post("/categories",
 
 // Admin: Rename category
 router.patch("/categories/:categoryId", 
-    // authenticate, authorizeRoles("admin"), 
+    authenticate, 
+    // authorizeRoles("admin"), 
     requirePermission("menu.category.edit"), 
     restaurantController.updateCategory
 );
 
 // Admin: Reorder menu categories
 router.post("/categories/reorder", 
-    // authenticate, authorizeRoles("admin"), 
+    authenticate, 
+    // authorizeRoles("admin"), 
     requirePermission("menu.category.reorder"), 
     restaurantController.reorderCategories
 );
 
 // Admin: Delete category
 router.delete("/categories/:categoryId", 
-    // authenticate, authorizeRoles("admin"), 
+    authenticate, 
+    // authorizeRoles("admin"), 
     requirePermission("menu.category.delete"), 
     restaurantController.deleteCategory
 );

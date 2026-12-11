@@ -654,7 +654,8 @@ exports.deleteCategory = async (req, res) => {
 // Create Sections and Units
 exports.createSectionsAndUnits = async (req, res) => {
   try {
-    const userId = req.user._id;
+    // const userId = req.user._id;
+    const userId = getTenantAdminId(req.user);
     const { sectionName, type, units } = req.body;
 
     if (!sectionName || !type) {
@@ -833,7 +834,7 @@ exports.updateSections = async (req, res) => {
     const { sectionUpdates = [], roomUpdates = [], unitUpdates = [] } = req.body;
 
     const restaurant = await Restaurant.findOne({
-      user: req.user._id,
+      user: getTenantAdminId(req.user),
       deleted: false,
     });
 
@@ -982,7 +983,7 @@ exports.deleteSection = async (req, res) => {
     const { sectionId } = req.params;
 
     const restaurant = await Restaurant.findOne({
-      user: req.user._id,
+      user: getTenantAdminId(req.user),
       deleted: false,
     });
 
@@ -1063,7 +1064,7 @@ exports.deleteUnit = async (req, res) => {
     const { unitId } = req.params;
 
     const restaurant = await Restaurant.findOne({
-      user: req.user._id,
+      user: getTenantAdminId(req.user),
       deleted: false,
     });
 

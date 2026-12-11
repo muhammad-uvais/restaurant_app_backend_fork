@@ -6,7 +6,7 @@ const orderEmitter = require("../events/orderEvents");
 const occupancyEmitter = require("../events/occupancyEvents");
 const calculateDiscountedPrice = require("../utils/calculateDiscountedPrice");
 const normalizeDiscount = require("../utils/normalizeDiscount");
-const { getTenantAdminId } = require("../services/entitlement.service");
+const { getTenantAdminId, getEntitlements } = require("../services/entitlement.service");
 const { requireOne } = require("../services/ability.service");
 
 
