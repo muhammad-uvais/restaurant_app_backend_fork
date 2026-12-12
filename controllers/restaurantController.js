@@ -170,7 +170,7 @@ exports.getRestaurant = async (req, res) => {
 exports.updateRestaurant = async (req, res) => {
   try {
     const restaurant = await Restaurant.findOne({
-      user: req.user._id,
+      user: getTenantAdminId(req.user),
       deleted: false,
     });
 
@@ -209,7 +209,7 @@ exports.updateRestaurant = async (req, res) => {
 
     if (Object.keys(userUpdates).length > 0) {
       await User.findByIdAndUpdate(
-        req.user._id,
+        getTenantAdminId(req.user),
         {
           $set: userUpdates,
         }
@@ -273,7 +273,7 @@ exports.updateRestaurantGST = async (req, res) => {
       });
     }
 
-    const userId = req.user._id;
+    const userId = getTenantAdminId(req.user);
 
     const restaurant = await Restaurant.findOne({
       user: userId,
@@ -352,7 +352,7 @@ exports.updateRestaurantStatus = async (req, res) => {
     if (!user) return res.status(401).json({ message: "Unauthorized" });
 
     // Find the restaurant linked to this user
-    const restaurant = await Restaurant.findOne({ user: user._id });
+    const restaurant = await Restaurant.findOne({ user: getTenantAdminId(req.user) });
     if (!restaurant)
       return res.status(404).json({ message: "Restaurant not found." });
 
@@ -392,7 +392,7 @@ exports.updateRestaurantStatus = async (req, res) => {
 exports.createCategories = async (req, res) => {
   try {
     const restaurant = await Restaurant.findOne({
-      user: req.user._id,
+      user: getTenantAdminId(req.user),
       deleted: false,
     });
 
@@ -480,7 +480,7 @@ exports.updateCategory = async (req, res) => {
     const { newName } = req.body;
 
     const restaurant = await Restaurant.findOne({
-      user: req.user._id,
+      user: getTenantAdminId(req.user),
       deleted: false,
     });
 
@@ -511,7 +511,7 @@ exports.updateCategory = async (req, res) => {
 
     await MenuItem.updateMany(
       {
-        user: req.user._id,
+        user: getTenantAdminId(req.user),
         category: oldName,
         deleted: false,
       },
@@ -538,7 +538,7 @@ exports.updateCategory = async (req, res) => {
 exports.reorderCategories = async (req, res) => {
   try {
     const { orderedCategoryNames } = req.body;
-    const userId = req.user._id;
+    const userId = getTenantAdminId(req.user);
 
     if (
       !Array.isArray(orderedCategoryNames) ||
@@ -598,7 +598,7 @@ exports.deleteCategory = async (req, res) => {
     const { categoryId } = req.params;
 
     const restaurant = await Restaurant.findOne({
-      user: req.user._id,
+      user: getTenantAdminId(req.user),
       deleted: false,
     });
 
@@ -629,7 +629,7 @@ exports.deleteCategory = async (req, res) => {
 
     await MenuItem.updateMany(
       {
-        user: req.user._id,
+        user: getTenantAdminId(req.user),
         category: categoryName,
         deleted: false,
       },
