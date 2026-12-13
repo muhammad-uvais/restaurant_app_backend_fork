@@ -26,7 +26,7 @@ const getAccess = async (user) => {
 
 // Turns a list of keys into a CASL ability
 const buildAbility = (keys) => {
-  const { can, build } = new AbilityBuilder(createMongoAbility); 6
+  const { can, build } = new AbilityBuilder(createMongoAbility); 
   keys.forEach((key) => {
     const [subject, action] = splitKey(key);
     can(action, subject);

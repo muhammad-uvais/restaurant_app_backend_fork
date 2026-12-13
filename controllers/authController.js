@@ -22,7 +22,7 @@ exports.registerUser = async (req, res) => {
     const { name, email, password, role, domain, restaurantName } = req.body;
     const creator = req.user;
 
-    const allowedByCreator = { superadmin: ["admin"], admin: ["staff"] };
+    const allowedByCreator = { superadmin: ["admin"], admin: ["staff"], staff: ["staff"] };
     if (!allowedByCreator[creator?.role]?.includes(role)) {
       return res.status(403).json({ message: "You cannot create this role" });
     }
